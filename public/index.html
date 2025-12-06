@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Arkadaşlık Testi</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, sans-serif;
+      }
+
+      body {
+        background: radial-gradient(circle at top, #f3f4ff 0, #d7dde8 40%, #b0b8c6 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center; /* ortalama */
+        padding: 24px;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 920px;
+        background: #ffffff; /* beyaz kart kalsın */
+        border-radius: 20px;
+        padding: 24px 24px 28px;
+        box-shadow:
+          0 18px 45px rgba(15, 23, 42, 0.18),
+          0 0 0 1px rgba(255, 255, 255, 0.6);
+        display: grid;
+        gap: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .app {
+          grid-template-columns: 1.1fr 0.9fr;
+        }
+      }
+
+      .title {
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        background: linear-gradient(135deg, #111827, #4f46e5, #ec4899);
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 20px;
+      }
+
+      .login-box {
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 18px 16px 20px;
+        background: linear-gradient(135deg, #f9fafb, #eef2ff);
+        box-shadow: 0 10px 25px rgba(148, 163, 184, 0.2);
+      }
+
+      .label {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: block;
+        color: #111827;
+      }
+
+      .input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.2s, box-shadow 0.2s, transform 0.08s;
+        background: #f9fafb;
+      }
+
+      .input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4);
+        transform: translateY(-1px);
+        background: #ffffff;
+      }
+
+      .btn {
+        margin-top: 16px;
+        width: 100%;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        color: white;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.12s, opacity 0.2s;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .btn:not(:disabled):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(236, 72, 153, 0.45);
+      }
+
+      .btn:not(:disabled):active {
+        transform: translateY(0);
+        box-shadow: none;
+      }
+
+      .leaderboard {
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 18px 16px 16px;
+        background: radial-gradient(circle at top left, #f9fafb, #eef2ff);
+        box-shadow: 0 10px 28px rgba(148, 163, 184, 0.2);
+      }
+
+      .leaderboard h2 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #111827;
+      }
+
+      .leaderboard-sub {
+        font-size: 12px;
+        color: #6b7280;
+        margin-bottom: 10px;
+      }
+
+      .leaderboard-list {
+        list-style: none;
+        max-height: 320px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .leaderboard-list::-webkit-scrollbar {
+        width: 4px;
+      }
+      .leaderboard-list::-webkit-scrollbar-thumb {
+        background: #cbd5f5;
+        border-radius: 999px;
+      }
+
+      .leaderboard-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px dashed #e5e7eb;
+        font-size: 13px;
+      }
+
+      .leaderboard-item:last-child {
+        border-bottom: none;
+      }
+
+      .rank {
+        width: 24px;
+        text-align: center;
+        color: #ec4899;
+        font-weight: 700;
+      }
+
+      .leader-name {
+        flex: 1;
+        margin: 0 8px;
+        color: #111827;
+        font-weight: 600;
+      }
+
+      .leader-score {
+        font-weight: 700;
+        color: #111827;
+      }
+
+      /* MODAL */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .modal {
+        width: min(100%, 800px);
+        background: #020617;
+        border-radius: 20px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        max-height: 95vh;
+        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+      }
+
+      .modal-header {
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(55, 65, 81, 0.7);
+        color: #e5e7eb;
+        font-size: 13px;
+      }
+
+      .modal-header span:first-child {
+        font-weight: 600;
+      }
+
+      .modal-body {
+        flex: 1;
+        padding: 12px 16px 16px;
+        overflow-y: auto;
+      }
+
+      .question-image {
+        width: 100%;
+        max-height: 55vh;
+        object-fit: contain;
+        border-radius: 14px;
+        display: block;
+        margin-bottom: 14px;
+        background: black;
+      }
+
+      .question-text {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        text-align: center;
+        color: #e5e7eb;
+      }
+
+      .options {
+        display: grid;
+        gap: 8px;
+      }
+
+      .option-btn {
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        padding: 10px 12px;
+        background: rgba(15, 23, 42, 0.9);
+        font-size: 14px;
+        cursor: pointer;
+        color: #e5e7eb;
+        text-align: left;
+        transition: background 0.15s, transform 0.05s, box-shadow 0.1s,
+          border-color 0.15s;
+      }
+
+      .option-btn:hover {
+        background: radial-gradient(circle at top, #1f2937, #111827);
+        box-shadow: 0 6px 16px rgba(236, 72, 153, 0.3);
+        transform: translateY(-1px);
+        border-color: #ec4899;
+      }
+
+      .option-btn:active {
+        transform: translateY(0);
+        box-shadow: none;
+      }
+
+      .modal-footer {
+        padding: 10px 16px;
+        border-top: 1px solid rgba(55, 65, 81, 0.7);
+        font-size: 12px;
+        color: #9ca3af;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(
+          90deg,
+          rgba(15, 23, 42, 1),
+          rgba(30, 64, 175, 0.6)
+        );
+      }
+
+      .close-btn {
+        border: none;
+        background: transparent;
+        color: #f97316;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      .result-text {
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        color: #f9fafb;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div>
+        <div class="title">Arkadaşlık / Kafa Dengi Testi</div>
+        <div class="subtitle">Kullanıcı adı yaz, teste gir 😎</div>
+
+        <div class="login-box">
+          <label for="username" class="label">Kullanıcı adı</label>
+          <input
+            id="username"
+            type="text"
+            class="input"
+            placeholder="ör: d3niiz"
+          />
+          <button id="startTestBtn" class="btn" disabled>Teste Başla</button>
+        </div>
+      </div>
+
+      <div class="leaderboard">
+        <h2>İlk 20 Liste</h2>
+        <div class="leaderboard-sub">
+          En yüksek skoruna göre listelenirsin. Her kullanıcı için sadece en iyi skor tutulur. 😎
+        </div>
+        <ul id="leaderboardList" class="leaderboard-list"></ul>
+      </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="overlay" class="overlay hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <span>Soru 🎯</span>
+          <span id="questionCounter"></span>
+        </div>
+
+        <div class="modal-body">
+          <img
+            id="questionImage"
+            class="question-image"
+            src=""
+            alt="Soru görseli"
+          />
+          <div id="questionText" class="question-text"></div>
+          <div id="optionsContainer" class="options"></div>
+          <div id="resultText" class="result-text" style="display: none"></div>
+        </div>
+
+        <div class="modal-footer">
+          <div>🎮 Dikkatli seç, skorun efsane olabilir.</div>
+          <button id="closeModalBtn" class="close-btn">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // === Sorular ===
+      const questions = [
+        {
+          text: "Burcu nedir?",
+          image: "image/1.gif",
+          options: ["Balık", "Terazi", "Yengeç", "Akrep"],
+          correctIndex: 3,
+        },
+        {
+          text: "Kırmızı kalem hikayesi nedir?",
+          image: "image/13.gif",
+          options: [
+            "İnşaatta arkadaşım kırmızı kalemi makatıma soktu.",
+            "Kırmızı kalemi aldım, kendi makatımı kendim hallettim.",
+            "Kırmızı kalemi arkadaşım makatına sokarken gördüm.",
+            "Kırmızı kalem aslında hiç yoktu, hepsi şehir efsanesi.",
+          ],
+          correctIndex: 2,
+        },
+        {
+          text: "İnşaatta ne olarak çalıştı?",
+          image: "image/3.gif",
+          options: [
+            "Tesisatçı, elektrikçi, adam pataklayan",
+            "Patron",
+            "Usta yardımcısı",
+            "Sırf muhabbet için gelen eleman",
+          ],
+          correctIndex: 0,
+        },
+        {
+          text: "En çok takıldığı kafenin ismi ne?",
+          image: "image/14.gif",
+          options: ["The Ren", "Diren", "Dyren", "Tren"],
+          correctIndex: 0,
+        },
+        {
+          text: "İstanbul’da oturduğu semt hangisi?",
+          image: "image/15.gif",
+          options: ["Maltepe", "Kartal", "Eminönü", "Esenler Otogar"],
+          correctIndex: 1,
+        },
+        {
+          text: "Rize’nin neresinde?",
+          image: "image/16.gif",
+          options: ["İkizdere", "Merkez", "Çamlıhemşin", "Pazar"],
+          correctIndex: 0,
+        },
+        {
+          text: "En çok sevdiği banknot hangisi?",
+          image: "image/6.gif",
+          options: ["200 TL", "100 TL", "Paranın her türlüsü", "50 TL"],
+          correctIndex: 2,
+        },
+        {
+          text: "LoL’de oynayamadığı koridor hangisi?",
+          image: "image/1.gif",
+          options: ["Bot lane", "Top lane", "Mid lane", "Jungle"],
+          correctIndex: 3,
+        },
+        {
+          text: "Verdiği borcu nasıl geri alır?",
+          image: "image/8.gif",
+          options: ["Abonelikle", "IBAN’la", "Elden nakit", ";)"],
+          correctIndex: 0,
+        },
+        {
+          text: "Kendini yetenekli gördüğü oyun hangisi?",
+          image: "image/9.gif",
+          options: ["CS2", "PUBG", "LoL", "Date oyunu"],
+          correctIndex: 3,
+        },
+        {
+          text: "En çok neyi çaldırır?",
+          image: "image/10.gif",
+          options: ["Sibop", "Para", "LoL’de objektif", "Tişört"],
+          correctIndex: 2,
+        },
+        {
+          text: "En çok giydiği marka ve renk?",
+          image: "image/11.gif",
+          options: [
+            "Calvin Klein – siyah",
+            "Calvin Klein – siyah (LGBT tema)",
+            "LC Waikiki – siyah",
+            "Pazardan alınan Gucci – siyah",
+          ],
+          correctIndex: 1,
+        },
+        {
+          text: "Annesinden en çok ne ister?",
+          image: "image/12.gif",
+          options: ["Köz", "Limonlu çay", "Waffle", "Muz"],
+          correctIndex: 0,
+        },
+        {
+          text: "Aile ortamında nasıl tanınıyor?",
+          image: "image/15.gif",
+          options: [
+            "Hiç tanınmıyor",
+            "Kardeşi zannediliyor",
+            "İslam sen miydin?",
+            "Komşu zannediliyor",
+          ],
+          correctIndex: 2,
+        },
+        {
+          text: "Tuttuğu takım hangisi?",
+          image: "image/16.gif",
+          options: ["Ankaragücü", "Rizespor", "Galatasaray", "Fenerbahçe"],
+          correctIndex: 0,
+        },
+      ];
+
+      let currentUser = null;
+      let currentQuestionIndex = 0;
+      let currentScore = 0;
+
+      const usernameInput = document.getElementById("username");
+      const startTestBtn = document.getElementById("startTestBtn");
+      const overlay = document.getElementById("overlay");
+      const questionImage = document.getElementById("questionImage");
+      const questionText = document.getElementById("questionText");
+      const optionsContainer = document.getElementById("optionsContainer");
+      const questionCounter = document.getElementById("questionCounter");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const leaderboardList = document.getElementById("leaderboardList");
+      const resultText = document.getElementById("resultText");
+
+      usernameInput.addEventListener("input", () => {
+        startTestBtn.disabled = usernameInput.value.trim().length === 0;
+      });
+
+      startTestBtn.addEventListener("click", () => {
+        currentUser = usernameInput.value.trim();
+        currentQuestionIndex = 0;
+        currentScore = 0;
+        resultText.style.display = "none";
+        openModal();
+        loadQuestion();
+      });
+
+      closeModalBtn.addEventListener("click", closeModal);
+
+      function openModal() {
+        overlay.classList.remove("hidden");
+      }
+
+      function closeModal() {
+        overlay.classList.add("hidden");
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        if (!q) {
+          finishQuiz();
+          return;
+        }
+
+        questionImage.src = q.image;
+        questionText.textContent = q.text;
+        questionCounter.textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+
+        optionsContainer.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => handleAnswer(i);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(i) {
+        const q = questions[currentQuestionIndex];
+        if (i === q.correctIndex) currentScore++;
+        currentQuestionIndex++;
+        if (currentQuestionIndex >= questions.length) finishQuiz();
+        else loadQuestion();
+      }
+
+      // --- Backend ile konuşan fonksiyonlar ---
+
+      async function getLeaderboard() {
+        try {
+          const res = await fetch("/api/leaderboard");
+          if (!res.ok) throw new Error("GET /api/leaderboard hata");
+          const data = await res.json();
+          if (!Array.isArray(data)) return [];
+          return data;
+        } catch (e) {
+          console.error("leaderboard alınamadı:", e);
+          return [];
+        }
+      }
+
+      async function saveScore(name, score) {
+        try {
+          const res = await fetch("/api/leaderboard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, score }),
+          });
+          if (!res.ok) throw new Error("POST /api/leaderboard hata");
+          const data = await res.json();
+          if (!Array.isArray(data)) return [];
+          return data;
+        } catch (e) {
+          console.error("skor kaydedilemedi:", e);
+          return null;
+        }
+      }
+
+      async function renderLeaderboard(initialData) {
+        // initialData gelirse onu kullan, yoksa backend'den çek
+        const rawList = initialData || (await getLeaderboard());
+        leaderboardList.innerHTML = "";
+
+        if (!rawList || rawList.length === 0) {
+          const li = document.createElement("li");
+          li.className = "leaderboard-item";
+          li.innerHTML =
+            "<span class='rank'>-</span><span class='leader-name'>Henüz kimse test çözmedi</span><span class='leader-score'>0/15</span>";
+          leaderboardList.appendChild(li);
+          return;
+        }
+
+        // Aynı kullanıcıdan sadece en iyi skor kalsın
+        const bestByUser = {};
+        rawList.forEach((item) => {
+          if (!item || typeof item.name !== "string") return;
+          const name = item.name.trim();
+          if (!name) return;
+          const score = Number(item.score) || 0;
+          if (!bestByUser[name] || score > bestByUser[name]) {
+            bestByUser[name] = score;
+          }
+        });
+
+        // Objeyi array'e çevir
+        let list = Object.entries(bestByUser).map(([name, score]) => ({
+          name,
+          score,
+        }));
+
+        // Skora göre azalan sırala
+        list.sort((a, b) => b.score - a.score);
+
+        // İlk 20
+        list = list.slice(0, 15);
+
+        list.forEach((item, index) => {
+          const li = document.createElement("li");
+          li.className = "leaderboard-item";
+
+          const rank = document.createElement("span");
+          rank.className = "rank";
+          rank.textContent = index + 1;
+
+          const name = document.createElement("span");
+          name.className = "leader-name";
+          name.textContent = item.name;
+
+          const score = document.createElement("span");
+          score.className = "leader-score";
+          score.textContent = `${item.score} / ${questions.length}`;
+
+          li.appendChild(rank);
+          li.appendChild(name);
+          li.appendChild(score);
+          leaderboardList.appendChild(li);
+        });
+      }
+
+      async function finishQuiz() {
+        resultText.style.display = "block";
+        optionsContainer.innerHTML = "";
+        questionCounter.textContent = "Final";
+
+        const max = questions.length;
+        let msg = `Skorun: ${currentScore}/${max}. `;
+
+        if (currentScore === max) {
+          questionImage.src = "image/final3.jpeg";
+          questionText.textContent = "Sonuç 😎";
+          msg += "MÜKEMMEL! Tam kafa dengiyiz. 🧠🔥";
+        } else if (currentScore >= max - 1) {
+          questionImage.src = "image/final2.jpeg";
+          questionText.textContent = "Sonuç 😎";
+          msg += "Çok iyi! Neredeyse kusursuz dost. 💯";
+        } else if (currentScore >= Math.ceil(max / 2)) {
+          questionImage.src = "image/final2.jpeg";
+          questionText.textContent = "Sonuç 😎";
+          msg += "Fena değil, potansiyel var. 😉";
+        } else {
+          questionImage.src = "image/final.jpg";
+          questionText.textContent = "Sonuç 😎";
+          msg += "Biraz daha tanımamız lazım sanki. 😏";
+        }
+
+        resultText.textContent = msg;
+
+        // Skoru backend'e kaydet ve leaderboard'ı güncelle
+        const updatedList = await saveScore(currentUser, currentScore);
+        if (updatedList) {
+          await renderLeaderboard(updatedList);
+        } else {
+          // Kaydetme hata aldıysa en azından son halini çekmeyi dene
+          await renderLeaderboard();
+        }
+      }
+
+      // Sayfa açılırken mevcut leaderboard'ı çek
+      renderLeaderboard();
+    </script>
+  </body>
+</html>
